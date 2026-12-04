@@ -205,23 +205,6 @@ class Multi_Channel extends TestCase {
 	}
 
 	/**
-	 * The API settings section has no fields for the old fixed secondary channel.
-	 */
-	public function test_api_settings_have_no_secondary_channel_fields(): void {
-		$section = new \Admin_Apple_Settings_Section_API( 'apple-news-options' );
-
-		$this->assertArrayNotHasKey( 'api_channel_2', $section->get_settings() );
-		$this->assertContains( 'Upload Channel Configuration File:', array_column( $section->groups(), 'label' ) );
-	}
-
-	/**
-	 * Settings defaults have no keys for the old fixed secondary channel.
-	 */
-	public function test_settings_defaults_have_no_secondary_channel_keys(): void {
-		$this->assertArrayNotHasKey( 'api_channel_2', ( new \Apple_Exporter\Settings() )->all() );
-	}
-
-	/**
 	 * Channel rows posted to any other admin request are ignored.
 	 */
 	public function test_channel_rows_without_settings_form_action_are_ignored(): void {
@@ -537,12 +520,12 @@ class Multi_Channel extends TestCase {
 	}
 
 	/**
-	 * A stored channel that isn't configured, like the slugs earlier builds saved, falls back to the filter.
+	 * A stored channel that is no longer configured falls back to the filter.
 	 */
 	public function test_channel_for_post_ignores_unknown_article_channel(): void {
 		$post_id = self::factory()->post->create();
 		update_post_meta( $post_id, 'apple_news_api_id', 'article-1' );
-		update_post_meta( $post_id, 'apple_news_api_channel', 'secondary' );
+		update_post_meta( $post_id, 'apple_news_api_channel', 'removed-channel' );
 		add_filter( 'apple_news_channel_for_post', fn () => 'foo2' );
 
 		$this->assertSame( 'foo2', Apple_News_Channels::get_channel_for_post( $post_id ) );
@@ -745,59 +728,6 @@ class Multi_Channel extends TestCase {
 
 		add_filter( 'apple_news_channel_for_post', fn () => 'foo2' );
 		$this->assertCount( 1, Automation::get_automation_for_post( $post_id ) );
-	}
-
-	/**
-	 * Rules saved with the old 'secondary' channel name apply to the channel that was the secondary one.
-	 */
-	public function test_automation_rule_with_secondary_alias_applies_to_old_secondary_channel(): void {
-		$settings                  = get_option( 'apple_news_settings' );
-		$settings['api_channel_2'] = 'foo2';
-		update_option( 'apple_news_settings', $settings );
-		$term    = wp_insert_term( 'Secondary Alias', 'category' );
-		$post_id = self::factory()->post->create( [ 'post_category' => [ $term['term_id'] ] ] );
-		update_option(
-			'apple_news_automation',
-			[
-				[
-					'channel'  => 'secondary',
-					'field'    => 'isHidden',
-					'taxonomy' => 'category',
-					'term_id'  => $term['term_id'],
-					'value'    => 'true',
-				],
-			]
-		);
-
-		$this->assertSame( [], Automation::get_automation_for_post( $post_id ) );
-
-		add_filter( 'apple_news_channel_for_post', fn () => 'foo2' );
-		$this->assertCount( 1, Automation::get_automation_for_post( $post_id ) );
-	}
-
-	/**
-	 * Rules saved with the old 'primary' channel name apply to the primary channel.
-	 */
-	public function test_automation_rule_with_primary_alias_applies_to_primary(): void {
-		$term    = wp_insert_term( 'Primary Alias', 'category' );
-		$post_id = self::factory()->post->create( [ 'post_category' => [ $term['term_id'] ] ] );
-		update_option(
-			'apple_news_automation',
-			[
-				[
-					'channel'  => 'primary',
-					'field'    => 'isHidden',
-					'taxonomy' => 'category',
-					'term_id'  => $term['term_id'],
-					'value'    => 'true',
-				],
-			]
-		);
-
-		$this->assertCount( 1, Automation::get_automation_for_post( $post_id ) );
-
-		add_filter( 'apple_news_channel_for_post', fn () => 'foo2' );
-		$this->assertSame( [], Automation::get_automation_for_post( $post_id ) );
 	}
 
 	/**

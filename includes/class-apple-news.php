@@ -400,7 +400,7 @@ class Apple_News {
 			return new WP_Error(
 				'apple_news_channel_not_configured',
 				sprintf(
-					/* translators: %s: channel label (e.g., "Primary Channel" or "Secondary Channel") */
+					/* translators: %s: channel label, such as "Primary Channel" */
 					__( 'The %s is not configured. Please enter API credentials on the settings page.', 'apple-news' ),
 					$channel_label
 				),

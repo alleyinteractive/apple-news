@@ -27,7 +27,6 @@ function Rule({
   hideColumns,
 }) {
   const {
-    channelAliases,
     channels,
     fields,
     multiChannelEnabled,
@@ -39,8 +38,8 @@ function Rule({
 
   const showChannelColumn = multiChannelEnabled;
 
-  // Rules with no channel or the old 'primary'/'secondary' names map to a channel ID.
-  const currentChannel = channelAliases?.[channel] || channel || primaryChannel;
+  // Rules without a channel belong to the primary channel.
+  const currentChannel = channel || primaryChannel;
   const channelSections = sections[currentChannel] || sections[primaryChannel] || [];
 
   let fieldType = '';
