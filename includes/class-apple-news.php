@@ -572,10 +572,15 @@ class Apple_News {
 				$this->upgrade_to_2_7_0();
 			}
 
-			// Handle upgrade to version 2.10.0.
-			if ( version_compare( $current_version, '2.10.0', '<' ) ) {
-				$this->upgrade_to_2_10_0();
-			}
+			/**
+			 * Fires after the plugin's own upgrade routines, so sites can migrate their own data.
+			 *
+			 * @since 2.10.0
+			 *
+			 * @param string $new_version      The version being upgraded to.
+			 * @param string $previous_version The version stored before the upgrade.
+			 */
+			do_action( 'apple_news_upgrade_version', self::$version, $current_version );
 		}
 
 		// Ensure the default themes are created.
@@ -1297,31 +1302,6 @@ class Apple_News {
 			// Save our changes.
 			$theme_object->save();
 		}
-	}
-
-	/**
-	 * Upgrades settings and data formats to be compatible with version 2.10.0.
-	 */
-	public function upgrade_to_2_10_0(): void {
-		$settings = get_option( self::$option_name );
-
-		if ( empty( $settings['api_channel_2'] ) ) {
-			return;
-		}
-
-		$secondary_id = (string) $settings['api_channel_2'];
-
-		// The api_*_2 settings stay in place so that downgrading to an earlier version keeps working.
-		update_option(
-			'apple_news_channels',
-			[
-				$secondary_id => [
-					'label'  => 'Secondary',
-					'key'    => $settings['api_key_2'] ?? '',
-					'secret' => $settings['api_secret_2'] ?? '',
-				],
-			]
-		);
 	}
 
 	/**
