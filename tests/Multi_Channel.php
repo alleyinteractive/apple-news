@@ -168,6 +168,20 @@ class Multi_Channel extends TestCase {
 	}
 
 	/**
+	 * The template for new rows is an empty row whose fields use a placeholder index.
+	 */
+	public function test_api_settings_print_empty_row_template(): void {
+		ob_start();
+		( new \Admin_Apple_Settings_Section_API( 'apple-news-options' ) )->after_section();
+		$html = ob_get_clean();
+
+		$template = substr( $html, strpos( $html, '<template id="apple-news-channel-row-template">' ) );
+
+		$this->assertStringContainsString( 'name="apple_news_channels[__INDEX__][label]" value=""', $template );
+		$this->assertStringContainsString( 'name="apple_news_channels[__INDEX__][channel]" value=""', $template );
+	}
+
+	/**
 	 * The channel rows can render more than once in a request.
 	 */
 	public function test_api_settings_render_channel_rows_twice(): void {
