@@ -1,16 +1,20 @@
-name: Built Release
+name: Built Branch and Release
 
 on:
   push:
     branches:
       - develop
 
+permissions:
+  contents: write
+
 jobs:
-  built-release:
-    uses: alleyinteractive/.github/.github/workflows/built-release.yml@main
-    secrets:
-      GH_TOKEN: ${{ secrets.GH_TOKEN }}
-    with:
-      composer_install: false
-      node: 24
-      php: 8.4
+  release:
+    name: "Built Branch and Release"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: alleyinteractive/action-release@v0.8.0
+        with:
+          # Tags pushed with the default GITHUB_TOKEN don't trigger deploy-to-wordpress.yml.
+          github-token: ${{ secrets.GH_TOKEN }}
+          skip-composer-install: 'true'

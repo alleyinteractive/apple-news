@@ -1,6 +1,9 @@
 name: "All Pull Request Tests"
 
 on:
+  push:
+    branches:
+      - develop
   pull_request:
     branches:
       - develop
@@ -12,7 +15,7 @@ jobs:
     timeout-minutes: 10
     strategy:
       matrix:
-        php: [ 8.3, 8.4, 8.5 ]
+        php: [ 8.3, 8.4, 8.5, 8.6 ]
         wordpress: [ "latest" ]
     runs-on: ubuntu-latest
     concurrency:
@@ -25,10 +28,14 @@ jobs:
       - name: Run General Tests
         uses: alleyinteractive/action-test-general@v1
 
+      - name: Read Node version
+        id: nvmrc
+        run: echo "version=$(cat .nvmrc)" >> "$GITHUB_OUTPUT"
+
       - name: Run Node Tests
         uses: alleyinteractive/action-test-node@v1
         with:
-          node-version: '24'
+          node-version: ${{ steps.nvmrc.outputs.version }}
           skip-audit: true
 
       - name: Run PHP Tests
