@@ -340,26 +340,76 @@ class Apple_News {
 			self::$is_initialized = $has_api_settings || $has_api_config;
 		}
 
-
 		return self::$is_initialized;
+	}
+
+	/**
+	 * Determines whether a specific channel is initialized with valid credentials.
+	 *
+	 * @access public
+	 * @param string|null $channel_id Optional. The channel ID. Defaults to the primary channel.
+	 * @return bool True if the channel is initialized, false if not.
+	 */
+	public static function is_channel_initialized( ?string $channel_id = null ): bool {
+		if ( ! Apple_News_Channels::is_primary( $channel_id ) ) {
+			$credentials = Apple_News_Channels::get_credentials( $channel_id );
+
+			return ! empty( $credentials['channel'] )
+				&& ! empty( $credentials['key'] )
+				&& ! empty( $credentials['secret'] );
+		}
+
+		$settings = get_option( self::$option_name );
+
+		// Primary channel check.
+		$has_api_settings = ! empty( $settings['api_channel'] )
+			&& ! empty( $settings['api_key'] )
+			&& ! empty( $settings['api_secret'] );
+
+		$has_api_config = ! empty( $settings['api_config_file'] )
+			|| ! empty( $settings['api_config_file_input'] );
+
+		return $has_api_settings || $has_api_config;
 	}
 
 	/**
 	 * Returns new WP_Error if uninitialized.
 	 *
 	 * @access public
+	 * @param string|null $channel_id Optional. The channel ID to check. Defaults to null, which checks that the plugin has any API settings.
 	 * @return WP_Error|null error if uninitialized.
 	 */
-	public static function has_uninitialized_error(): WP_Error|null {
-		if ( ! self::is_initialized() ) {
+	public static function has_uninitialized_error( ?string $channel_id = null ): WP_Error|null {
+		// If no channel specified, use the standard is_initialized check for backward compatibility.
+		if ( null === $channel_id ) {
+			if ( ! self::is_initialized() ) {
+				return new WP_Error(
+					'apple_news_bad_operation',
+					__( 'You must enter your API information on the settings page before using Publish to Apple News.', 'apple-news' ),
+					[
+						'status' => 400,
+					]
+				);
+			}
+			return null;
+		}
+
+		// Channel-specific check.
+		if ( ! self::is_channel_initialized( $channel_id ) ) {
+			$channel_label = \Apple_News_Channels::get_channel_label( $channel_id );
 			return new WP_Error(
-				'apple_news_bad_operation',
-				__( 'You must enter your API information on the settings page before using Publish to Apple News.', 'apple-news' ),
+				'apple_news_channel_not_configured',
+				sprintf(
+					/* translators: %s: channel label, such as "Primary Channel" */
+					__( 'The %s is not configured. Please enter API credentials on the settings page.', 'apple-news' ),
+					$channel_label
+				),
 				[
 					'status' => 400,
 				]
 			);
 		}
+
 		return null;
 	}
 
@@ -521,6 +571,16 @@ class Apple_News {
 			if ( version_compare( $current_version, '2.7.0', '<' ) ) {
 				$this->upgrade_to_2_7_0();
 			}
+
+			/**
+			 * Fires after the plugin's own upgrade routines, so sites can migrate their own data.
+			 *
+			 * @since 2.10.0
+			 *
+			 * @param string $new_version      The version being upgraded to.
+			 * @param string $previous_version The version stored before the upgrade.
+			 */
+			do_action( 'apple_news_upgrade_version', self::$version, $current_version );
 		}
 
 		// Ensure the default themes are created.
