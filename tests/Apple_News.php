@@ -543,4 +543,42 @@ class Apple_News extends TestCase {
 		$plugin_data = apple_news_get_plugin_data();
 		$this->assertEquals( \Apple_News::$version, $plugin_data['Version'] );
 	}
+
+	/**
+	 * Tests that upgrading fires apple_news_upgrade_version with the new and the previous version.
+	 */
+	public function test_admin_init_fires_upgrade_action_with_versions(): void {
+		update_option( 'apple_news_version', '2.9.0' );
+		$fired = [];
+		add_action(
+			'apple_news_upgrade_version',
+			function ( ...$args ) use ( &$fired ) {
+				$fired[] = $args;
+			},
+			10,
+			2
+		);
+
+		( new \Apple_News() )->action_admin_init();
+
+		$this->assertSame( [ [ \Apple_News::$version, '2.9.0' ] ], $fired );
+	}
+
+	/**
+	 * Tests that apple_news_upgrade_version doesn't fire when the stored version is already current.
+	 */
+	public function test_admin_init_skips_upgrade_action_when_current(): void {
+		update_option( 'apple_news_version', \Apple_News::$version );
+		$fired = 0;
+		add_action(
+			'apple_news_upgrade_version',
+			function () use ( &$fired ) {
+				++$fired;
+			}
+		);
+
+		( new \Apple_News() )->action_admin_init();
+
+		$this->assertSame( 0, $fired );
+	}
 }
