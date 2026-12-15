@@ -75,7 +75,7 @@ class Admin_Apple_Notice extends TestCase {
 		$notice = ob_get_contents();
 		ob_end_clean();
 
-		$expected = preg_replace( '/\s+/', '', '<div class="notice notice-error apple-news-notice is-dismissible" data-message="This is an error message' . esc_attr( \Apple_News::get_support_info() ) . '" data-nonce="some-nonce" data-type="error"><p><strong>This is an error message' . \Apple_News::get_support_info() . '</strong></p></div>' );
+		$expected = preg_replace( '/\s+/', '', '<div class="notice notice-error apple-news-notice is-dismissible" data-message="This is an error message' . esc_attr( \Apple_News::get_support_info() ) . '" data-nonce="some-nonce" data-type="error"><p><strong>' . wp_kses_post( 'This is an error message' . \Apple_News::get_support_info() ) . '</strong></p></div>' );
 		$notice   = preg_replace( '/data-nonce="[^"]+"/', 'data-nonce="some-nonce"', $notice );
 		$notice   = preg_replace( '/\s+/', '', $notice );
 
@@ -111,7 +111,7 @@ class Admin_Apple_Notice extends TestCase {
 		$notice = ob_get_contents();
 		ob_end_clean();
 
-		$expected = preg_replace( '/\s+/', '', '<div class="notice notice-warning apple-news-notice is-dismissible" data-message="' . esc_attr( 'A number of errors occurred:<br />error 1<br />error 2<br />error 3' ) . '" data-nonce="some-nonce" data-type="warning"><p><strong>A number of errors occurred:<br />error 1<br />error 2<br />error 3</strong></p></div>' );
+		$expected = preg_replace( '/\s+/', '', '<div class="notice notice-warning apple-news-notice is-dismissible" data-message="' . esc_attr( 'A number of errors occurred:<br />error 1<br />error 2<br />error 3' ) . '" data-nonce="some-nonce" data-type="warning"><p><strong>' . wp_kses_post( 'A number of errors occurred:<br />error 1<br />error 2<br />error 3' ) . '</strong></p></div>' );
 		$notice   = preg_replace( '/data-nonce="[^"]+"/', 'data-nonce="some-nonce"', $notice );
 		$notice   = preg_replace( '/\s+/', '', $notice );
 
@@ -129,7 +129,7 @@ class Admin_Apple_Notice extends TestCase {
 		$notice = ob_get_contents();
 		ob_end_clean();
 
-		$expected = preg_replace( '/\s+/', '', '<div class="notice notice-warning apple-news-notice is-dismissible" data-message="' . esc_attr( 'One message<br />Another message' ) . '" data-nonce="some-nonce" data-type="warning"><p><strong>One message<br />Another message</strong></p></div>' );
+		$expected = preg_replace( '/\s+/', '', '<div class="notice notice-warning apple-news-notice is-dismissible" data-message="' . esc_attr( 'One message<br />Another message' ) . '" data-nonce="some-nonce" data-type="warning"><p><strong>' . wp_kses_post( 'One message<br />Another message' ) . '</strong></p></div>' );
 		$notice   = preg_replace( '/data-nonce="[^"]+"/', 'data-nonce="some-nonce"', $notice );
 		$notice   = preg_replace( '/\s+/', '', $notice );
 
